@@ -1,0 +1,83 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  // Linting mirrors the former Biome config (biome.base.jsonc + biome.lib.jsonc).
+  "plugins": ["typescript", "unicorn", "oxc", "import"],
+  "categories": {
+    // Biome's "recommended" preset: correctness + suspicious rules as errors.
+    "correctness": "error",
+    "suspicious": "error"
+  },
+  "env": {
+    "builtin": true,
+    "es2024": true
+  },
+  "rules": {
+    // Biome `correctness/noUnusedImports` (error, safe fix) — oxlint reports unused
+    // imports through no-unused-vars and removes them with `--fix`.
+    // Like Biome, `_`-prefixed bindings are intentionally unused.
+    "no-unused-vars": [
+      "error",
+      {
+        "fix": { "imports": "safe-fix" },
+        "varsIgnorePattern": "^_",
+        "argsIgnorePattern": "^_",
+        "caughtErrorsIgnorePattern": "^_",
+        "destructuredArrayIgnorePattern": "^_"
+      }
+    ],
+    // Biome `suspicious/noExplicitAny` (recommended).
+    "typescript/no-explicit-any": "error",
+    // A published library should never leak a stray console.log/debug to
+    // consumers, but console.warn/error are legitimate ways to surface a
+    // real runtime problem (e.g. an unhandled content type).
+    "no-console": ["error", { "allow": ["warn", "error"] }],
+    // Schemas are Valibot-only. Replaces @ospm/eslint-plugin-valibot's
+    // zod-to-valibot rule, whose heuristics flag (and "fix") unrelated `.parse()`
+    // calls such as `Date.parse(input)`.
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          { "name": "zod", "message": "Use valibot for schemas." },
+          { "name": "zod/v4", "message": "Use valibot for schemas." },
+          { "name": "zod/mini", "message": "Use valibot for schemas." }
+        ]
+      }
+    ],
+    // Not part of Biome's recommended preset.
+    "no-shadow": "off",
+    "no-underscore-dangle": "off"
+  },
+  "overrides": [
+    {
+      // Build and measurement CLIs report to the terminal; they are never published.
+      "files": ["scripts/**/*.mjs"],
+      "rules": {
+        "no-console": "off"
+      }
+    },
+    {
+      // A generic Valibot AST walker operating on schema.type/schema.entries with
+      // no formal internal-AST type — deliberately loosely typed.
+      "files": ["src/generators/**"],
+      "rules": {
+        "typescript/no-explicit-any": "off"
+      }
+    }
+  ],
+  "ignorePatterns": [
+    // Generated/ambient type declarations are never hand-edited.
+    "*.d.ts",
+    // TanStack Router's generated route tree is codegen, not source.
+    "**/routeTree.gen.ts",
+    // Build and test output should never be scanned, across any project shape.
+    "**/.output",
+    "**/.vinxi",
+    "**/build",
+    "**/dist",
+    "**/coverage",
+    "**/test-results",
+    "**/playwright-report",
+    "**/blob-report"
+  ]
+}

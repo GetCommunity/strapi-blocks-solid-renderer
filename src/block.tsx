@@ -11,12 +11,12 @@ export interface BlockProps {
 const voidTypes = ["image"]
 
 function augmentProps(content: BlocksContentNode) {
-  // biome-ignore lint/suspicious/noExplicitAny: BlocksContentNode is a discriminated union; destructuring shared fields across variants needs an escape hatch.
+  // oxlint-disable-next-line no-explicit-any
   const { children: childrenNodes, type, ...props } = content as any
 
   if (type === "code" || type === "heading") {
     const getPlainText = (children: typeof childrenNodes): string => {
-      // biome-ignore lint/suspicious/noExplicitAny: node shape varies by block type here.
+      // oxlint-disable-next-line no-explicit-any
       return children.reduce((text: string, node: any) => {
         if (node.type === "text") return text + node.text
         if (node.type === "link") return text + getPlainText(node.children)
@@ -48,7 +48,7 @@ export function Block(props: BlockProps) {
   return (
     <Switch>
       <Match when={voidTypes.includes(props.content.type)}>
-        {/* biome-ignore lint/suspicious/noExplicitAny: allow any */}
+        {/* oxlint-disable-next-line no-explicit-any */}
         <BlockComponent {...(props.content as any)} />
       </Match>
       <Match

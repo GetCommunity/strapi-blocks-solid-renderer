@@ -1,0 +1,49 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  // Formatting mirrors the former Biome config (biome.base.jsonc).
+  "useTabs": false,
+  "tabWidth": 2,
+  "endOfLine": "lf",
+  "printWidth": 88,
+  "singleQuote": false,
+  "jsxSingleQuote": false,
+  "semi": false,
+  "trailingComma": "all",
+  "arrowParens": "always",
+  "bracketSpacing": true,
+  // Biome never reordered package.json keys; keep that behavior.
+  "sortPackageJson": false,
+  // Replaces Biome's `assist.actions.source.organizeImports`. Biome sorts within
+  // blank-line-separated chunks and never inserts blank lines between groups.
+  "sortImports": {
+    "partitionByNewline": true,
+    "newlinesBetween": false,
+    "internalPattern": ["~/", "@/", "#"],
+    "groups": [
+      "builtin",
+      "external",
+      ["internal", "subpath"],
+      ["parent", "sibling", "index"],
+      "style",
+      "unknown",
+    ],
+  },
+  "ignorePatterns": [
+    // Generated/ambient type declarations are never hand-edited.
+    "*.d.ts",
+    // TanStack Router's generated route tree is codegen, not source.
+    "**/routeTree.gen.ts",
+    // Static SVG assets (logos, icons) aren't authored markup.
+    "**/*.svg",
+    // Build and test output should never be scanned, across any project shape.
+    "**/.output",
+    "**/.vinxi",
+    "**/build",
+    "**/dist",
+    "**/coverage",
+    "**/test-results",
+    "**/playwright-report",
+    "**/blob-report",
+    "pnpm-lock.yaml",
+  ],
+}
