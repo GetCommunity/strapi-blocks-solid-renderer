@@ -45,5 +45,7 @@
     "**/playwright-report",
     "**/blob-report",
     "pnpm-lock.yaml",
+    // Git worktrees carry their own copy of this config, which loads the plugins twice.
+    ".claude/**",
   ],
 }
